@@ -5,12 +5,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Çekiliş | Mikap Tiyatro</title>
-    <link rel="stylesheet" href="style.css?v=1.3">
+    <link rel="stylesheet" href="style.css?v=1.4">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
     <style>
         .raffle-main {
-            padding: 130px 6% 80px;
+            padding: 175px 6% 80px;
             min-height: 85vh;
             background:
                 radial-gradient(circle at 15% 15%, rgba(241, 196, 15, 0.12), transparent 40%),
@@ -71,7 +71,7 @@
             padding: 12px;
             font-family: 'Poppins', sans-serif;
             font-size: 13px;
-            min-height: 180px;
+            min-height: 200px;
             resize: vertical;
         }
         .file-btn {
@@ -240,6 +240,11 @@
                 grid-template-columns: 1fr;
             }
         }
+        @media (max-width: 768px) {
+            .raffle-main {
+                padding-top: 215px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -358,7 +363,6 @@
     </footer>
 
     <script>
-        const handleRegex = /@?([a-zA-Z0-9._]{1,30})/g;
         let pool = [];
         let processed = new Set();
         let approvedCount = 0;
@@ -370,31 +374,51 @@
             if (!rawText) return [];
             const trimmed = rawText.trim();
 
+            const cleanHandle = (val) => {
+                if (typeof val !== "string") return null;
+                const u = val.trim().replace(/^@/, "").toLowerCase();
+                if (!/^[a-z0-9._]{1,30}$/.test(u)) return null;
+                if (/^\d+$/.test(u)) return null;
+                if (["username", "kullanici", "user", "mikaptiyatro"].includes(u)) return null;
+                return u;
+            };
+
             try {
                 const parsed = JSON.parse(trimmed);
+                const usernameKeys = new Set(["username", "user_name", "owner_username", "author_username", "handle"]);
+
                 const walk = (node) => {
-                    if (typeof node === "string") {
-                        const matches = node.match(handleRegex);
-                        if (matches) matches.forEach(m => set.add(m.replace(/^@/, "").toLowerCase()));
-                    } else if (Array.isArray(node)) {
+                    if (Array.isArray(node)) {
                         node.forEach(walk);
-                    } else if (node && typeof node === "object") {
-                        for (const key of ["username", "user", "owner", "author", "value", "title", "string_list_data"]) {
-                            if (key in node) walk(node[key]);
+                        return;
+                    }
+                    if (!node || typeof node !== "object") return;
+
+                    for (const [key, value] of Object.entries(node)) {
+                        const lowerKey = key.toLowerCase();
+                        if (usernameKeys.has(lowerKey) && typeof value === "string") {
+                            const cleaned = cleanHandle(value);
+                            if (cleaned) set.add(cleaned);
+                        } else if (lowerKey === "profileurl" && typeof value === "string") {
+                            const m = value.match(/instagram\.com\/([a-zA-Z0-9._]+)\/?/i);
+                            if (m) {
+                                const cleaned = cleanHandle(m[1]);
+                                if (cleaned) set.add(cleaned);
+                            }
+                        } else if (typeof value === "object" && value !== null) {
+                            walk(value);
                         }
-                        Object.values(node).forEach(walk);
                     }
                 };
+
                 walk(parsed);
                 if (set.size > 0) return Array.from(set);
             } catch (_) {}
 
             const lines = trimmed.split(/[\r\n,;]+/);
             for (const line of lines) {
-                const clean = line.trim().replace(/^"+|"+$/g, "").replace(/^@/, "").toLowerCase();
-                if (/^[a-z0-9._]{1,30}$/.test(clean) && !["username", "kullanici", "user", "mikaptiyatro"].includes(clean)) {
-                    set.add(clean);
-                }
+                const cleaned = cleanHandle(line.replace(/^"+|"+$/g, ""));
+                if (cleaned) set.add(cleaned);
             }
             return Array.from(set);
         }
