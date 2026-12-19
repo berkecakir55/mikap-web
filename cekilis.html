@@ -33,7 +33,7 @@
         }
         .raffle-grid {
             display: grid;
-            grid-template-columns: 1.05fr 0.95fr;
+            grid-template-columns: 0.95fr 1.05fr;
             gap: 32px;
             max-width: 1200px;
             margin: 0 auto;
@@ -51,12 +51,6 @@
             font-size: 1.5rem;
             margin-bottom: 16px;
         }
-        .upload-row {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 16px;
-        }
         .field-box {
             display: flex;
             flex-direction: column;
@@ -68,8 +62,7 @@
             color: #f1c40f;
             font-weight: 500;
         }
-        .field-box textarea,
-        .field-box input[type="number"] {
+        .field-box textarea {
             width: 100%;
             background: #070707;
             border: 1px solid #333;
@@ -78,9 +71,7 @@
             padding: 12px;
             font-family: 'Poppins', sans-serif;
             font-size: 13px;
-        }
-        .field-box textarea {
-            min-height: 125px;
+            min-height: 180px;
             resize: vertical;
         }
         .file-btn {
@@ -88,7 +79,7 @@
             align-items: center;
             justify-content: center;
             gap: 8px;
-            padding: 10px 14px;
+            padding: 11px 16px;
             background: #191919;
             border: 1px dashed #555;
             border-radius: 8px;
@@ -102,14 +93,6 @@
         }
         .file-btn input {
             display: none;
-        }
-        .check-row {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            color: #ddd;
-            font-size: 14px;
-            margin-bottom: 18px;
         }
         .stats-bar {
             display: grid;
@@ -161,10 +144,17 @@
             text-shadow: 0 0 24px rgba(241, 196, 15, 0.35);
         }
         .stage-sub {
-            margin-top: 10px;
-            color: #9be59b;
+            margin-top: 12px;
+            color: #ccc;
             font-size: 14px;
             min-height: 20px;
+        }
+        .profile-link {
+            display: inline-block;
+            margin-top: 10px;
+            color: #f1c40f;
+            font-size: 13px;
+            text-decoration: underline;
         }
         .action-row {
             display: flex;
@@ -173,8 +163,8 @@
         }
         .btn-gold {
             flex: 1;
-            min-width: 180px;
-            padding: 14px 22px;
+            min-width: 170px;
+            padding: 14px 20px;
             background: #f1c40f;
             color: #000;
             border: none;
@@ -183,18 +173,42 @@
             font-size: 15px;
             cursor: pointer;
         }
-        .btn-gold:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
+        .btn-green {
+            flex: 1;
+            min-width: 160px;
+            padding: 14px 18px;
+            background: #1f8b4c;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .btn-red {
+            flex: 1;
+            min-width: 160px;
+            padding: 14px 18px;
+            background: #b30000;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            cursor: pointer;
         }
         .btn-dark {
-            padding: 14px 18px;
+            padding: 12px 18px;
             background: #1b1b1b;
             color: #fff;
             border: 1px solid #3a3a3a;
             border-radius: 8px;
             cursor: pointer;
             font-size: 14px;
+        }
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
         }
         .winners-list {
             margin-top: 22px;
@@ -207,9 +221,13 @@
             justify-content: space-between;
             align-items: center;
             background: #171717;
-            border-left: 4px solid #f1c40f;
+            border-left: 4px solid #1f8b4c;
             padding: 12px 16px;
             border-radius: 8px;
+        }
+        .winner-item.eliminated {
+            border-left-color: #b30000;
+            opacity: 0.65;
         }
         .status-note {
             margin-top: 12px;
@@ -218,7 +236,7 @@
             min-height: 18px;
         }
         @media (max-width: 900px) {
-            .raffle-grid, .upload-row {
+            .raffle-grid {
                 grid-template-columns: 1fr;
             }
         }
@@ -248,49 +266,28 @@
     <main class="raffle-main">
         <div class="raffle-header">
             <h1>Sahne Arkası Çekilişi</h1>
-            <p>Yorum yapan kullanıcılar içinden yalnızca <strong>@mikaptiyatro</strong> hesabını takip edenler havuza alınır; takip etmeyenler ekrana hiç yansıtılmaz.</p>
+            <p>Post yorumlarını yükleyin, talihliyi çekin ve @mikaptiyatro takip durumunu kontrol edip tek tıkla onaylayın veya eleyin.</p>
         </div>
 
         <div class="raffle-grid">
             <section class="raffle-card">
-                <h2>1. Liste Yükleme &amp; Filtreleme</h2>
-
-                <div class="upload-row">
-                    <div class="field-box">
-                        <label>Yorum Yapanlar (JSON / CSV / TXT)</label>
-                        <label class="file-btn">
-                            <i class="fas fa-comments"></i> Dosya Seç
-                            <input type="file" id="commentsFile" accept=".json,.csv,.txt">
-                        </label>
-                        <textarea id="commentsInput" placeholder="@kullanici1&#10;@kullanici2&#10;veya JSON/CSV çıktısı..."></textarea>
-                    </div>
-
-                    <div class="field-box">
-                        <label>Takipçiler (JSON / CSV / TXT)</label>
-                        <label class="file-btn">
-                            <i class="fas fa-user-check"></i> Dosya Seç
-                            <input type="file" id="followersFile" accept=".json,.csv,.txt">
-                        </label>
-                        <textarea id="followersInput" placeholder="@kullanici1&#10;@kullanici3&#10;veya JSON/CSV çıktısı..."></textarea>
-                    </div>
-                </div>
+                <h2>1. Yorum Listesini Yükle</h2>
 
                 <div class="field-box">
-                    <label for="winnerCount">Kazanan Sayısı</label>
-                    <input type="number" id="winnerCount" min="1" max="20" value="1">
+                    <label>Yorum Yapanlar (JSON / CSV / TXT)</label>
+                    <label class="file-btn">
+                        <i class="fas fa-comments"></i> Yorum Dosyası Seç
+                        <input type="file" id="commentsFile" accept=".json,.csv,.txt">
+                    </label>
+                    <textarea id="commentsInput" placeholder="@kullanici1&#10;@kullanici2&#10;veya indirdiğiniz JSON/CSV/TXT içeriğini buraya yapıştırın..."></textarea>
                 </div>
-
-                <label class="check-row">
-                    <input type="checkbox" id="excludePrevious" checked>
-                    <span>Önceki çekilişlerde kazananları tekrar seçme</span>
-                </label>
 
                 <div class="action-row">
                     <button type="button" class="btn-dark" id="prepareBtn">
-                        <i class="fas fa-filter"></i> Havuzu Hazırla
+                        <i class="fas fa-users"></i> Havuzu Hazırla
                     </button>
                     <button type="button" class="btn-dark" id="clearBtn">
-                        <i class="fas fa-trash"></i> Temizle
+                        <i class="fas fa-trash"></i> Sıfırla
                     </button>
                 </div>
 
@@ -302,16 +299,16 @@
 
                 <div class="stats-bar">
                     <div class="stat-box">
-                        <strong id="statComments">0</strong>
-                        <span>Tekil Yorum</span>
+                        <strong id="statTotal">0</strong>
+                        <span>Toplam Katılımcı</span>
                     </div>
                     <div class="stat-box">
-                        <strong id="statFollowers">0</strong>
-                        <span>Takipçi Listesi</span>
+                        <strong id="statRemaining">0</strong>
+                        <span>Kalan Havuz</span>
                     </div>
                     <div class="stat-box">
-                        <strong id="statEligible">0</strong>
-                        <span>Uygun Havuz</span>
+                        <strong id="statApproved">0</strong>
+                        <span>Onaylı Kazanan</span>
                     </div>
                 </div>
 
@@ -319,11 +316,21 @@
                     <div class="stage-label" id="stageLabel">HAZIR</div>
                     <div class="stage-winner" id="stageWinner">Bekleniyor</div>
                     <div class="stage-sub" id="stageSub"></div>
+                    <div id="stageLinkWrap"></div>
                 </div>
 
-                <div class="action-row">
+                <div class="action-row" id="drawControls">
                     <button type="button" class="btn-gold" id="drawBtn" disabled>
-                        <i class="fas fa-trophy"></i> Çekilişi Başlat
+                        <i class="fas fa-trophy"></i> Talihli Çek
+                    </button>
+                </div>
+
+                <div class="action-row" id="verifyControls" style="display:none; margin-top:12px;">
+                    <button type="button" class="btn-green" id="approveBtn">
+                        <i class="fas fa-check"></i> Takip Ediyor (Onayla)
+                    </button>
+                    <button type="button" class="btn-red" id="rejectBtn">
+                        <i class="fas fa-times"></i> Takip Etmiyor (Ele &amp; Yeni Çek)
                     </button>
                 </div>
 
@@ -352,8 +359,10 @@
 
     <script>
         const handleRegex = /@?([a-zA-Z0-9._]{1,30})/g;
-        let eligiblePool = [];
-        let pastWinners = new Set();
+        let pool = [];
+        let processed = new Set();
+        let approvedCount = 0;
+        let currentCandidate = null;
         let isDrawing = false;
 
         function extractUsernames(rawText) {
@@ -378,58 +387,46 @@
                 };
                 walk(parsed);
                 if (set.size > 0) return Array.from(set);
-            } catch (_) {
-                // JSON değilse düz metin / CSV olarak devam et
-            }
+            } catch (_) {}
 
             const lines = trimmed.split(/[\r\n,;]+/);
             for (const line of lines) {
                 const clean = line.trim().replace(/^"+|"+$/g, "").replace(/^@/, "").toLowerCase();
-                if (/^[a-z0-9._]{1,30}$/.test(clean) && !["username", "kullanici", "user"].includes(clean)) {
+                if (/^[a-z0-9._]{1,30}$/.test(clean) && !["username", "kullanici", "user", "mikaptiyatro"].includes(clean)) {
                     set.add(clean);
                 }
             }
             return Array.from(set);
         }
 
-        function bindFileInput(inputId, targetTextareaId) {
-            document.getElementById(inputId).addEventListener("change", async (e) => {
-                const file = e.target.files?.[0];
-                if (!file) return;
-                document.getElementById(targetTextareaId).value = await file.text();
-                preparePool();
-            });
+        function updateStats(totalCount) {
+            if (typeof totalCount === "number") {
+                document.getElementById("statTotal").textContent = totalCount;
+            }
+            document.getElementById("statRemaining").textContent = pool.length;
+            document.getElementById("statApproved").textContent = approvedCount;
         }
 
         function preparePool() {
-            const comments = extractUsernames(document.getElementById("commentsInput").value);
-            const followers = new Set(extractUsernames(document.getElementById("followersInput").value));
-            const excludePrev = document.getElementById("excludePrevious").checked;
-
-            const verified = comments.filter(u => followers.has(u));
-            eligiblePool = excludePrev ? verified.filter(u => !pastWinners.has(u)) : verified;
-
-            document.getElementById("statComments").textContent = comments.length;
-            document.getElementById("statFollowers").textContent = followers.size;
-            document.getElementById("statEligible").textContent = eligiblePool.length;
+            const allUsers = extractUsernames(document.getElementById("commentsInput").value);
+            pool = allUsers.filter(u => !processed.has(u));
+            updateStats(allUsers.length);
 
             const drawBtn = document.getElementById("drawBtn");
             const note = document.getElementById("statusNote");
 
-            if (comments.length === 0 || followers.size === 0) {
+            if (allUsers.length === 0) {
                 drawBtn.disabled = true;
-                note.textContent = "Yorum ve takipçi listelerini yükleyin veya yapıştırın.";
+                note.textContent = "Yorum listesini yükleyin veya yapıştırın.";
                 return;
             }
-
-            if (eligiblePool.length === 0) {
+            if (pool.length === 0) {
                 drawBtn.disabled = true;
-                note.textContent = "Yorum yapanlar arasında takipçi eşleşmesi bulunamadı.";
+                note.textContent = "Havuzda çekilecek yeni katılımcı kalmadı.";
                 return;
             }
-
             drawBtn.disabled = false;
-            note.textContent = `${comments.length - verified.length} takip etmeyen yorumcu havuz dışı bırakıldı.`;
+            note.textContent = `${pool.length} tekil katılımcı çekilişe hazır.`;
         }
 
         function pickCryptoRandom(max) {
@@ -438,79 +435,106 @@
             return arr[0] % max;
         }
 
-        function animateDraw(pool, targetWinner) {
-            return new Promise((resolve) => {
-                const stageLabel = document.getElementById("stageLabel");
-                const stageWinner = document.getElementById("stageWinner");
-                const stageSub = document.getElementById("stageSub");
+        function runDraw() {
+            if (isDrawing || pool.length === 0) return;
+            isDrawing = true;
+            document.getElementById("drawBtn").disabled = true;
+            document.getElementById("verifyControls").style.display = "none";
+            document.getElementById("stageLinkWrap").innerHTML = "";
 
-                stageLabel.textContent = "TAKİPÇİ HAVUZU KARIŞTIRILIYOR";
-                stageSub.textContent = "";
+            const idx = pickCryptoRandom(pool.length);
+            const chosen = pool.splice(idx, 1)[0];
+            processed.add(chosen);
+            currentCandidate = chosen;
 
-                let ticks = 0;
-                const totalTicks = 28;
-                const interval = setInterval(() => {
-                    const candidate = pool[pickCryptoRandom(pool.length)];
-                    stageWinner.textContent = "@" + candidate;
-                    ticks++;
-                    if (ticks >= totalTicks) {
-                        clearInterval(interval);
-                        stageLabel.textContent = "KAZANAN DOĞRULANDI";
-                        stageWinner.textContent = "@" + targetWinner;
-                        stageSub.textContent = "✓ @mikaptiyatro takipçisi";
-                        resolve();
-                    }
-                }, 75);
-            });
+            const stageLabel = document.getElementById("stageLabel");
+            const stageWinner = document.getElementById("stageWinner");
+            const stageSub = document.getElementById("stageSub");
+
+            stageLabel.textContent = "TALİHLİ BELİRLENİYOR";
+            stageSub.textContent = "";
+
+            const previewPool = [chosen, ...pool.slice(0, 15)];
+            let ticks = 0;
+            const interval = setInterval(() => {
+                stageWinner.textContent = "@" + previewPool[pickCryptoRandom(previewPool.length)];
+                ticks++;
+                if (ticks >= 26) {
+                    clearInterval(interval);
+                    stageLabel.textContent = "TAKİP KONTROLÜ BEKLİYOR";
+                    stageWinner.textContent = "@" + chosen;
+                    stageSub.textContent = "@mikaptiyatro takipçisi mi kontrol edip onaylayın.";
+                    document.getElementById("stageLinkWrap").innerHTML =
+                        `<a class="profile-link" href="https://instagram.com/${chosen}" target="_blank" rel="noopener">Instagram Profilini Aç (@${chosen})</a>`;
+                    document.getElementById("verifyControls").style.display = "flex";
+                    updateStats();
+                    isDrawing = false;
+                }
+            }, 70);
         }
 
+        function logResult(username, isApproved) {
+            const listEl = document.getElementById("winnersList");
+            const row = document.createElement("div");
+            row.className = isApproved ? "winner-item" : "winner-item eliminated";
+            row.innerHTML = isApproved
+                ? `<strong>#${approvedCount} @${username}</strong><span>✓ Onaylı Kazanan</span>`
+                : `<strong>@${username}</strong><span>✕ Takip Etmediği İçin Elendi</span>`;
+            listEl.prepend(row);
+        }
+
+        document.getElementById("commentsFile").addEventListener("change", async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            document.getElementById("commentsInput").value = await file.text();
+            preparePool();
+        });
+
         document.getElementById("prepareBtn").addEventListener("click", preparePool);
-        document.getElementById("excludePrevious").addEventListener("change", preparePool);
+        document.getElementById("drawBtn").addEventListener("click", runDraw);
+
+        document.getElementById("approveBtn").addEventListener("click", () => {
+            if (!currentCandidate) return;
+            approvedCount++;
+            logResult(currentCandidate, true);
+            document.getElementById("stageLabel").textContent = "KAZANAN ONAYLANDI";
+            document.getElementById("stageSub").textContent = "✓ @mikaptiyatro takipçisi doğrulandı";
+            document.getElementById("verifyControls").style.display = "none";
+            currentCandidate = null;
+            updateStats();
+            document.getElementById("drawBtn").disabled = pool.length === 0;
+        });
+
+        document.getElementById("rejectBtn").addEventListener("click", () => {
+            if (!currentCandidate) return;
+            logResult(currentCandidate, false);
+            currentCandidate = null;
+            document.getElementById("verifyControls").style.display = "none";
+            updateStats();
+            if (pool.length > 0) {
+                runDraw();
+            } else {
+                document.getElementById("stageLabel").textContent = "HAVUZ BİTTİ";
+                document.getElementById("stageWinner").textContent = "Katılımcı Kalmadı";
+                document.getElementById("stageSub").textContent = "";
+                document.getElementById("stageLinkWrap").innerHTML = "";
+            }
+        });
 
         document.getElementById("clearBtn").addEventListener("click", () => {
             document.getElementById("commentsInput").value = "";
-            document.getElementById("followersInput").value = "";
             document.getElementById("winnersList").innerHTML = "";
-            pastWinners.clear();
-            eligiblePool = [];
+            document.getElementById("verifyControls").style.display = "none";
+            document.getElementById("stageLinkWrap").innerHTML = "";
+            pool = [];
+            processed.clear();
+            approvedCount = 0;
+            currentCandidate = null;
             document.getElementById("stageLabel").textContent = "HAZIR";
             document.getElementById("stageWinner").textContent = "Bekleniyor";
             document.getElementById("stageSub").textContent = "";
             preparePool();
         });
-
-        document.getElementById("drawBtn").addEventListener("click", async () => {
-            if (isDrawing) return;
-            preparePool();
-            if (eligiblePool.length === 0) return;
-
-            isDrawing = true;
-            document.getElementById("drawBtn").disabled = true;
-
-            const requested = Math.max(1, Math.min(20, parseInt(document.getElementById("winnerCount").value, 10) || 1));
-            const count = Math.min(requested, eligiblePool.length);
-            const listEl = document.getElementById("winnersList");
-
-            for (let i = 0; i < count; i++) {
-                const idx = pickCryptoRandom(eligiblePool.length);
-                const winner = eligiblePool.splice(idx, 1)[0];
-                pastWinners.add(winner);
-
-                await animateDraw([winner, ...eligiblePool.slice(0, 15)], winner);
-
-                const row = document.createElement("div");
-                row.className = "winner-item";
-                row.innerHTML = `<strong>#${pastWinners.size} @${winner}</strong><span>Takipçi Onaylı</span>`;
-                listEl.prepend(row);
-            }
-
-            document.getElementById("statEligible").textContent = eligiblePool.length;
-            isDrawing = false;
-            document.getElementById("drawBtn").disabled = eligiblePool.length === 0;
-        });
-
-        bindFileInput("commentsFile", "commentsInput");
-        bindFileInput("followersFile", "followersInput");
     </script>
 </body>
 </html>
